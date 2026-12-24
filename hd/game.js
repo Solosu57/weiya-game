@@ -54,7 +54,7 @@ const net = {
   item(id, k, to){ if(PHONE){ link.send({it:[++link.is,k,to]}); return; } const p = room.players[id]; if(p && room.phase === 'race' && room.stage === 2){ p.st.item++; (p.kd = p.kd||{})[k] = (p.kd[k]||0)+1; p.cheer = 1; shots.push({k, p, to, t:0, T:.85, from:[p.seat[0],p.seat[1]+1.6,p.seat[2]]}); snd.play('throw', id[0] === 'f' ? .2 : .7, .9+Math.random()*.25, .06); } }};
 /* 告訴某位玩家他剛剛那一下的結果 */
 function tell(p, cl, h){ if(p.me) outcome(cl, h); else if(p.id[0] === 'r'){ link.out.push([++link.on, p.id, cl, h]); if(link.out.length > 7) link.out.shift(); link.push(); } }
-const store = {get(k){ try{ return JSON.parse(localStorage.getItem('nid_'+k)); }catch(e){ return null; } }, set(k,v){ try{ v === null ? localStorage.removeItem('nid_'+k) : localStorage.setItem('nid_'+k, JSON.stringify(v)); }catch(e){} }};
+const store = {get(k){ try{ return JSON.parse(localStorage.getItem('nidhd_'+k)); }catch(e){ return null; } }, set(k,v){ try{ v === null ? localStorage.removeItem('nidhd_'+k) : localStorage.setItem('nidhd_'+k, JSON.stringify(v)); }catch(e){} }};
 let UID = store.get('uid'); if(!/^[a-z0-9]{8,24}$/.test(UID||'')){ UID = rid()+rid()+rid(); store.set('uid', UID); }
 /* 大螢幕隨時存檔：電腦睡著、頁面重新整理，名單和結果都還在 */
 function save(){ if(PHONE) return; store.set('game', {at:Date.now(), round:room.round, phase:room.phase, winner:room.winner, prize:room.prize, gone:room.gone, rank:room.rank && room.rank.map(x => ({id:x.id,d:x.d})), ps:list().map(p => [p.id,p.name,p.coach,p.st,p.fake ? 1 : 0])}); }

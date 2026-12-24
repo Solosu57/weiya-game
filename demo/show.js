@@ -6,7 +6,7 @@ const ONE_EACH = true;            // 一人最多中一個獎。要取消就改�
 const WHO = {s:'學員', f:'親友', v:'合作廠商'};
 const SHIRT_WHO = 'sfv', WATCH_WHO = 's';   // 哪些身分可以抽
 /* 機會：完成賓果 1 次、完成任務再 1 次 */
-const flagOf = p => p.fake ? p.fl||{} : (room.fl||{})[p.id.slice(1)]||{};
+const flagOf = p => (room.fl||{})[p.fake ? p.id : p.id.slice(1)]||{};
 const chance = p => (flagOf(p).b ? 1 : 0)+(flagOf(p).t ? 1 : 0);
 const hasWon = p => !!(room.won||{})[p.id], goneOf = k => (room.out||{})[k]||[];
 const eligible = k => list().filter(p => chance(p) > 0 && (k === 'shirt' ? SHIRT_WHO : WATCH_WHO).includes(p.g||'f') && !(ONE_EACH && hasWon(p)) && !goneOf(k).includes(p.id));
@@ -14,7 +14,8 @@ const eligible = k => list().filter(p => chance(p) > 0 && (k === 'shirt' ? SHIRT
 const poolFor = k => { const e = eligible(k); if(e.length) return e.map(p => [p,chance(p)]); return list().filter(p => !(ONE_EACH && hasWon(p)) && !goneOf(k).includes(p.id)).map(p => [p,1]); };
 /* 依機會加權排序：排第一的人，中獎機率剛好等於「自己的機會 ÷ 全部機會」 */
 const rand01 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return (a[0]+.5)/4294967296; };
-const weighted = ps => ps.map(([p,w]) => [Math.pow(rand01(), 1/w), p]).sort((a,b) => b[0]-a[0]).map(x => x[1]);
+const weighted = ps => { const r = weighted0(ps), i = window.RIG ? r.findIndex(p => p.id[0] === 'r') : -1; if(i >= 0){ r.unshift(r.splice(i,1)[0]); window.RIG = false; } return r; };
+const weighted0 = ps => ps.map(([p,w]) => [Math.pow(rand01(), 1/w), p]).sort((a,b) => b[0]-a[0]).map(x => x[1]);
 const award = (p, k) => { (room.won = room.won||{})[p.id] = k; save(); }, unaward = (id, k) => { delete room.won[id]; ((room.out = room.out||{})[k] = goneOf(k)).push(id); };
 const uids = ids => ids.map(i => String(i).slice(1,9));
 const btn2 = {};   // 會洗掉名單的按鈕要按兩次
@@ -137,6 +138,14 @@ function showPhone(ph, p){ const f = room.phase, m = room.sm; live = null; step 
     if(f === 'gar'){ ph.innerHTML = on ? `<div class="mid wn"><h3>${esc(LIVE.tag||p.name)}</h3><div class="huge">你中了！</div><p>最後亮著的手機就是你。<br>上台領 ${PRIZE.watch}！</p></div>` : `<div class="mid dk"><div class="huge">下次再來</div><p>${PRIZE.watch} 被 ${esc(room.pn||'')} 帶走了。</p></div>`; if(on && p.wn !== 'w'){ setWn(p,'w'); buzz([200,80,200,80,400]); snd.play('win', 1); } return true; }
     if(on){ if(p.rn !== room.ln){ if(p.rn !== undefined && m !== 'ready') buzz([40,60,40]); p.rn = room.ln; } ph.innerHTML = `<div role="button" class="all pray" id="all">${HP}<b>你還在！</b><span id="aT">${m === 'ready' ? `${room.ln} 支手機亮著` : `還剩 ${room.ln} 支`}</span><em>祈禱</em><small>一直點，心誠則靈（純氣氛）</small></div>`; const b = $('all'); step = () => { buzz(18); kick(b); pop(b, rnd(['拜託','選我','🙏','亮著']), true); snd.play('tap', .5, .9+Math.random()*.4); }; press(b, step); return true; }
     if(p.was){ ph.innerHTML = '<div class="mid dk"><div class="huge">下次再來</div><p>你的手機暗掉了。<br>抬頭看誰撐到最後！</p></div>'; if(!p.ko){ p.ko = 1; buzz(300); snd.play('oops', .8); } return true; }
+    if(p.wn === 's'){ ph.innerHTML = `<div class="mid"><h3>最後亮著的手機</h3><div class="huge">看大螢幕</div><p>你已經抽中衣服了，<br>這一獎幫朋友加油！</p></div>`; return true; }
     ph.innerHTML = `<div class="mid"><h3>最後亮著的手機</h3><div class="huge">看大螢幕</div><p>這一獎是完成賓果或任務的學員才能抽，<br>幫你朋友加油吧！</p></div>`; return true; }
   if(f === 'end'){ ph.innerHTML = `<div class="mid"><div class="huge">${p.wn ? '記得領獎！' : '謝謝你來！'}</div><p>NID 高雄尾牙，明年見。</p></div>`; return true; }
   return false; }
+
+/* 只有試玩版才有：電腦觀眾的勾選、跳段 */
+function demoFlag(id){ if(!window.__get('wy/b/'+id)) window.__wr('wy/b/'+id, {b:Math.random() < .55, t:Math.random() < .4}); }
+function demoFill(){ let i = 0; while(list().filter(p => p.fake).length < 43 && i < 60){ const id = 'f'+i++; if(room.players[id]) continue; net.join(id, botName(i-1), rnd(COACH).id); demoFlag(id); Object.assign(room.players[id],{fake:true, g:Math.random() < .7 ? 's' : rnd(['f','v'])}); } labels = []; }
+function demoJump(k){ clearAll(); slowmo = 0; demoFill(); const me = list().find(p => !p.fake); if(me && k !== 'slot' && !__get('wy/b/'+me.id.slice(1))) __wr('wy/b/'+me.id.slice(1), {b:true, t:false}); if(k === 'slot' && me && !__get('wy/b/'+me.id.slice(1))) __wr('wy/b/'+me.id.slice(1), {b:true, t:false});
+  later(() => { const rk = () => { if(!room.rank){ initRace(); COACH.forEach((c,i) => R[c.id].d = 300-i*7); room.rank = leadList().map(r => ({...r})); list().forEach(p => { if(p.fake) p.st = {tap:200+Math.floor(Math.random()*250), miss:Math.floor(Math.random()*2), item:2+Math.floor(Math.random()*6), step:120+Math.floor(Math.random()*300)}; }); } };
+    if(k === 'slot') slotStart(); if(k === 'race') intro(); if(k === 'duel'){ rk(); duel(); } if(k === 'shoes'){ rk(); room.gone = []; for(const i in room.won||{}) if(room.won[i] === 'shoes') delete room.won[i]; room.winner = room.winner||(me ? me.coach : 'mr'); win(); } if(k === 'last'){ rk(); room.winner = room.winner||'az'; for(const i in room.won||{}) if(room.won[i] === 'watch') delete room.won[i]; lastStart(); } if(k === 'end'){ rk(); endShow(); } }, 350); }

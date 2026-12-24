@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>尾牙整晚流程試玩</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<style>
+:root{--ink:#2A1A12;--cream:#F4E7CB;--mus:#E5A823;--teal:#0F6B66}*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--teal);color:var(--ink);font:500 15px/1.4 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,label:focus-within{outline:3px solid var(--mus);outline-offset:1px}
+nav{background:var(--cream);border-bottom:4px solid var(--ink);padding:8px 12px 10px}ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}ol button{width:100%;height:100%;min-height:54px;text-align:left;background:#fff;border:2px solid var(--ink);padding:5px 9px}ol small{display:block;font-size:13px}ol b{font-size:15px}ol .on{background:var(--ink);color:#FFDC00}ol button:hover:not(.on){background:#FFF3C4}
+#s{margin:7px 0 0;font-weight:700;min-height:21px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}iframe{border:0;width:100%;height:100%;display:block}aside{display:grid;grid-template-rows:auto 1fr auto;background:var(--cream);border-left:4px solid var(--ink);min-height:0}.t{display:grid;grid-template-columns:1fr 1fr}.t button{min-height:46px;border:0;border-bottom:4px solid var(--ink);background:#e2d0a8;font-weight:700}.t .on{background:var(--cream);border-bottom-color:var(--cream)}.f{position:relative;min-height:0;overflow:hidden}.f iframe{position:absolute;inset:0}.f .h{visibility:hidden}
+.o{border-top:3px solid var(--ink);padding:8px 12px;display:grid;gap:4px;background:#fff}.o label{display:flex;gap:8px;align-items:center;min-height:30px;font-weight:700}.o input{width:20px;height:20px}
+@media(max-width:1000px){body{overflow:auto;display:block}ol{grid-template-columns:repeat(2,1fr)}main{display:block}main>iframe{height:70vw}.f{height:720px}}
+</style></head><body>
+<nav><ol id="n"></ol><p id="s" role="status">載入中，第一次要等幾秒…</p></nav>
+<main><iframe name="screen" title="大螢幕" allow="autoplay; fullscreen"></iframe><aside><div class="t"><button data-v="phone" class="on">你的手機</button><button data-v="staff">兌換處管理頁</button></div><div class="f"><iframe name="phone" title="手機" allow="autoplay"></iframe><iframe name="staff" class="h" title="兌換處"></iframe></div><div class="o"><label><input type="checkbox" id="fast" checked>比賽縮短，每關約 20 秒（正式版 55 秒）</label><label><input type="checkbox" id="rig">下一個獎讓我的手機中（只有試玩版有）</label></div></aside></main>
+<script>
+'use strict';
+try{ Object.keys(localStorage).filter(k => k.startsWith('demo_')).forEach(k => localStorage.removeItem(k)); }catch(e){}
+const S = [['lobby','18:00','掃碼進場','在右邊手機打名字、選身分、押教練。電腦觀眾會自己陸續進場。'],['staff','吃飯時','兌換處打勾','右邊切到「兌換處管理頁」，搜尋你的名字，按賓果、任務。手機會馬上更新。'],['slot','19:30','① 福利社拉霸機','按大螢幕下方「開始集氣」，再用右邊手機狂點。中獎的人不在場，可以重抽那一格。'],['race','接著','教練介紹＋三關','按「下一位」念完四位教練，然後跑三關。用右邊手機一起玩。'],['duel','中場','真人對決','這頁會一直掛著，等現場比完。點冠軍的名字，再按確認。'],['shoes','接著','跑鞋轉盤','從押中冠軍的人裡面抽，抽中過衣服的人會自動排除。'],['last','壓軸','② 最後亮著的手機','按「開始淘汰」，每輪暗掉一半。只有完成任務、還沒中過獎的學員在裡面。'],['end','最後','得獎名單','列出今晚所有得獎的人。']];
+const $ = i => document.getElementById(i), W = n => document.querySelector(`iframe[name=${n}]`).contentWindow, E = (n,c) => { try{ return W(n).eval(c); }catch(e){ return null; } }, wait = ms => new Promise(r => setTimeout(r, ms));
+$('n').innerHTML = S.map(([k,t,n],i) => `<li><button data-k="${k}"><small>${t||'&nbsp;'}</small><b>${n}</b></button></li>`).join('');
+const base = location.pathname.replace(/[^/]*$/,''); document.querySelector('iframe[name=screen]').src = base+'game.html#host-demodemo01'; document.querySelector('iframe[name=phone]').src = base+'game.html'; document.querySelector('iframe[name=staff]').src = base+'staff.html#k-demodemo01';
+const view = v => { document.querySelectorAll('.t button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); document.querySelectorAll('.f iframe').forEach(f => f.classList.toggle('h', f.name !== v)); };
+document.querySelector('.t').onclick = e => { const b = e.target.closest('[data-v]'); if(b) view(b.dataset.v); };
+const opts = () => { E('screen',`STAGE_SEC=${$('fast').checked ? 20 : 55};window.RIG=${$('rig').checked}`); }; $('fast').onchange = $('rig').onchange = opts;
+let note = ''; $('n').onclick = async e => { const b = e.target.closest('[data-k]'); if(!b || !E('screen','G&&room.phase')) return; const k = b.dataset.k; opts();
+  if(k === 'staff'){ if(E('screen','room.phase') !== 'lobby'){ E('screen','reset()'); await wait(900); } if(E('phone','!room.players[ME]')){ E('phone',"form.name='試玩的你';form.g='s';form.coach=form.coach||'mr';form.sent=true;net.join(ME,form.name,form.coach);phone()"); } view('staff'); note = 'staff'; return; }
+  note = ''; view('phone'); if(k === 'lobby'){ E('screen','reset()'); return; }
+  if(E('phone','!room.players[ME]')){ if(!['lobby','slot'].includes(E('screen','room.phase'))){ E('screen','reset()'); await wait(900); } E('phone',"form.name=form.name||'試玩的你';form.g=form.g||'s';form.coach=form.coach||'mr';form.sent=true;net.join(ME,cutName(form.name),form.coach);phone()"); await wait(900); }
+  E('screen',`demoJump('${k}')`); };
+setInterval(() => { const p = E('screen','room.phase'); if(!p) return; const k = {lobby:'lobby',slot:'slot',intro:'race',count:'race',race:'race',finish:'race',duel:'duel',crown:'duel',win:'shoes',draw:'shoes',done:'shoes',last:'last',gar:'last',end:'end'}[p], c = note === 'staff' && p === 'lobby' ? 'staff' : k; if(p !== 'lobby') note = ''; document.querySelectorAll('#n button').forEach(b => b.classList.toggle('on', b.dataset.k === c)); const t = (S.find(x => x[0] === c)||[])[3]; if(t && $('s').textContent !== t) $('s').textContent = t; if(E('screen','window.RIG') === false && $('rig').checked && window.rg){ $('rig').checked = false; } window.rg = E('screen','window.RIG'); }, 300);
+{ const t = setInterval(() => { if(E('screen','G&&room.phase')){ clearInterval(t); opts(); } }, 300); }
+</script></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>兌換處管理頁</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="data:,">
+<style>
+:root{--ink:#2A1A12;--cream:#F4E7CB;--pale:#FBF3DF;--red:#C5281C;--up:#1F7A3D}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:500 17px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:640px;margin:0 auto;padding:0 14px 40px}header{position:sticky;top:0;background:var(--cream);padding:12px 0 10px;z-index:2;border-bottom:3px solid var(--ink)}h1{font-size:22px;margin:0 0 2px}#st{margin:0 0 8px;font-weight:700}
+input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;-webkit-appearance:none}button{font:inherit;font-weight:700;color:var(--ink);border:3px solid var(--ink);background:var(--pale);min-height:48px;cursor:pointer;touch-action:manipulation}
+#f{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#f button{min-height:44px;font-size:16px;padding:0 4px}#f .on{background:var(--ink);color:#FFDC00}
+.p{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;padding:10px 0;border-bottom:2px solid #d9c69f}.p b{font-size:22px;line-height:1.2;display:block;overflow-wrap:anywhere}.p small{font-size:15px;opacity:.8}.p .on{background:var(--up);color:#fff}.p button:disabled{opacity:.5}
+#lock{background:var(--red);color:#fff;font-weight:700;padding:10px 12px;margin-top:8px}#em{padding:30px 0;text-align:center;font-weight:700}#clr{margin-top:28px;width:100%;background:none;font-size:15px}[hidden]{display:none!important}button:focus-visible,input:focus-visible{outline:4px solid #E5A823;outline-offset:1px}
+</style></head><body><main>
+<header><h1>兌換處：賓果與任務</h1><p id="st" role="status">連線中…</p><input id="q" type="search" placeholder="找名字" autocomplete="off" aria-label="找名字"><div id="f"><button data-f="">全部</button><button data-f="0">還沒打勾</button><button data-f="1">有抽獎機會</button></div><div id="lock" hidden>兌換已截止，不能再打勾。要修改請找主持人重新開放。</div></header>
+<div id="L"></div><p id="em" hidden></p><button id="clr">清空全部勾選（測試完、正式開場前用）</button></main>
+<script src="live.js?v=7ca67af"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';'), CO = {jh:'傑化',mr:'明儒',cj:'宸瑨',az:'阿哲'}, WH = {s:'學員',f:'親友',v:'合作廠商'}, CLR = $('clr').textContent;
+let code = ''; try{ code = localStorage.getItem('nid_staff')||''; }catch(e){}
+{ const m = location.hash.match(/^#k-([a-z0-9]{8,20})$/); if(m){ code = m[1]; try{ localStorage.setItem('nid_staff', code); }catch(e){} history.replaceState(null, '', location.pathname); } }
+let R = {}, B = {}, lk = false, flt = '', db = null, on = false, ok = false, msg = '';
+const st = t => { $('st').textContent = t; }, cnt = u => ((B[u]||{}).b ? 1 : 0)+((B[u]||{}).t ? 1 : 0);
+function row(u){ const p = R[u], b = B[u]||{}; return `<div class="p"><div><b>${esc(p.n)}</b><small>${WH[p.g]||'親友'}｜押${CO[p.c]||''}｜抽獎 ${cnt(u)} 次</small></div>${[['b','賓果'],['t','任務']].map(([k,t]) => `<button data-u="${esc(u)}" data-k="${k}" class="${b[k] ? 'on' : ''}" aria-pressed="${!!b[k]}" ${lk||!on ? 'disabled' : ''}>${t}${b[k] ? ' ✓' : ''}</button>`).join('')}</div>`; }
+function draw(){ const q = $('q').value.trim().toLowerCase(), all = Object.keys(R), L = all.filter(u => (!q || String(R[u].n).toLowerCase().includes(q)) && (flt === '' || (flt === '1') === (cnt(u) > 0))).sort((a,b) => String(R[a].n).localeCompare(String(R[b].n),'zh-Hant'));
+  $('L').innerHTML = L.map(row).join(''); $('em').hidden = L.length > 0; $('em').textContent = !ok ? '' : all.length ? '找不到這個人。請他確認手機上有按「進場」。' : '還沒有人進場。大螢幕開著、有人掃碼後，名字就會出現。'; $('lock').hidden = !lk; document.querySelectorAll('#f button').forEach(b => b.classList.toggle('on', b.dataset.f === flt));
+  if(ok) st(msg || (on ? `已進場 ${all.length} 人，有抽獎機會 ${all.filter(u => cnt(u) > 0).length} 人` : '斷線了，正在重新連線…')); }
+$('q').oninput = draw; $('f').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ flt = b.dataset.f; draw(); } };
+$('L').onclick = async e => { const b = e.target.closest('[data-u]'); if(!b || b.disabled) return; const {u,k} = b.dataset, v = !((B[u]||{})[k]); try{ await db.ref('wy/b/'+u+'/'+k).set(v); msg = ''; }catch(x){ msg = '沒有存進去，再按一次。'; setTimeout(() => { msg = ''; draw(); }, 3500); } draw(); };
+let c1 = 0; $('clr').onclick = async () => { if(!db) return; const back = ms => setTimeout(() => { $('clr').textContent = CLR; }, ms); if(!c1){ $('clr').textContent = '所有勾選都會消失，再按一次確定'; c1 = setTimeout(() => { c1 = 0; $('clr').textContent = CLR; }, 4000); return; } clearTimeout(c1); c1 = 0; try{ await db.ref('wy/b').set(null); $('clr').textContent = '已清空'; }catch(e){ $('clr').textContent = '沒有清掉，再試一次'; } back(2500); };
+(async () => { if(!code){ st('這個頁面要用工作人員的專用連結打開。'); return; }
+  for(let i=0;;i++){ try{ const F = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-'; if(!window.firebase?.app) await liveLimit(liveScript(F+'app-compat.js'),12000); if(!firebase.auth) await liveLimit(liveScript(F+'auth-compat.js'),12000); if(!firebase.database) await liveLimit(liveScript(F+'database-compat.js'),12000); if(!firebase.apps.length) firebase.initializeApp(LIVE.cfg);
+    const user = firebase.auth().currentUser || await liveLimit(new Promise((y,n) => { const off = firebase.auth().onAuthStateChanged(u => { if(u){ off(); y(u); } else firebase.auth().signInAnonymously().catch(n); }); }),12000); db = firebase.database(); await liveLimit(db.ref('staff/'+user.uid).set(code),12000); break; }
+    catch(e){ st(/permission/i.test(e?.message||e?.code||'') ? '專用連結不對，請跟主持人拿新的。' : '連線比較慢，正在重試…'); await liveSleep(Math.min(6000,1200*(i+1))); } }
+  ok = true; const get = (p,f) => db.ref(p).on('value', s => { f(s.val()); draw(); }, () => {}); get('.info/connected', v => { on = !!v; }); get('wy/r', v => { R = v||{}; }); get('wy/b', v => { B = v||{}; }); get('wy/h/lk', v => { lk = !!v; }); })();
+</script></body></html>

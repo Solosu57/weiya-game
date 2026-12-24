@@ -15,7 +15,7 @@ const realTag = p => { const t = realOf(p); return t && t !== p.name ? `本名 $
 /* 同一個報名的人只算一支手機：後來進場的那支為準 */
 function setWho(p, d){ p.gi = +d.gi >= 0 ? +d.gi : -1; p.by = +d.by >= 0 ? +d.by : -1; p.rn = p.gi >= 0 ? '' : String(d.rn||'').trim().slice(0,12); p.ts = +d.ts||0; p.dg = WHO[d.g] ? d.g : 'f'; whoOf(p); }
 function whoOf(p){ const g = guest(p.gi), o = flagOf(p).g; p.g = g ? g.g : p.gi < 0 && WHO[o] ? o : p.gi < 0 && (LIVE.guests||[]).length ? 'f' : p.dg||p.g||'f'; }
-function claim(id, d){ if(!(+d.gi >= 0) || d.j !== room.round) return true; const q = list().find(x => x.id !== id && x.gi === +d.gi); if(!q) return true; if((+d.ts||0) <= (q.ts||0)) return false; if(!q.fake && hasWon(q)){ room.won[id] = room.won[q.id]; delete room.won[q.id]; } delete room.players[q.id]; return true; }
+function claim(id, d){ if(!(+d.gi >= 0) || d.j !== room.round) return true; const q = list().find(x => x.id !== id && x.gi === +d.gi); if(!q) return true; const out = (i,t) => { room.ev = [...(room.ev||[]).filter(x => x[0] !== i.slice(1,9)),[i.slice(1,9),t]].slice(-8); }; if((+d.ts||0) <= (q.ts||0)){ out(id,+d.ts||0); return false; } out(q.id,q.ts||0); if(!q.fake && hasWon(q)){ room.won[id] = room.won[q.id]; delete room.won[q.id]; } delete room.players[q.id]; return true; }
 const chance = p => (flagOf(p).b ? 1 : 0)+(flagOf(p).t ? 1 : 0);
 const hasWon = p => !!(room.won||{})[p.id], goneOf = k => (room.out||{})[k]||[];
 const eligible = k => list().filter(p => chance(p) > 0 && (k === 'shirt' ? SHIRT_WHO : WATCH_WHO).includes(p.g||'f') && !(ONE_EACH && hasWon(p)) && !goneOf(k).includes(p.id));

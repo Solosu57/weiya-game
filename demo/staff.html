@@ -10,7 +10,7 @@ input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:3px solid 
 </style></head><body><main>
 <header><h1>兌換處：幫學員放籤</h1><p id="st" role="status">連線中…</p><input id="q" type="search" placeholder="找本名、綽號或班級" autocomplete="off" aria-label="找名字"><div id="f"><button data-f="">全部</button><button data-f="0">還沒打勾</button><button data-f="1">有籤</button><button data-f="x">沒進場</button></div><form id="ad" hidden><label for="adn"></label><input id="adn" maxlength="10" autocomplete="off" placeholder="攜伴的正式姓名"><div><button>加入</button><button type="button" id="adx">取消</button></div></form><div id="lock" hidden>兌換已截止，不能再打勾。要修改請找主持人重新開放。</div></header>
 <div id="L"></div><p id="em" hidden></p><button id="clr">清空全部勾選和攜伴（只在測試完用）</button></main>
-<script src="mock.js"></script><script src="live.js?v=0808dd2"></script>
+<script src="mock.js"></script><script src="live.js?v=720c490"></script>
 <script>
 'use strict';
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';'), CO = {jh:'傑化',mr:'明儒',cj:'宸瑨',az:'阿哲'}, WH = {s:'學員',f:'親友',v:'合作廠商',c:'教練',i:'受邀親友'}, ND = 'ci', CLR = $('clr').textContent;

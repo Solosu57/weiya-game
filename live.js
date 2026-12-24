@@ -6,7 +6,11 @@ const LIVE = { cfg:{apiKey:'AIzaSyCnWyE0NgbdTtQBwu973D9lSGr3G7cBl38', authDomain
 const liveSleep = ms => new Promise(r => setTimeout(r, ms)), liveLimit = (p, ms) => Promise.race([p, liveSleep(ms).then(() => { throw Error('timeout'); })]);
 function liveScript(src){ return new Promise((y,n) => { const s = document.createElement('script'); s.src = src; s.onload = y; s.onerror = () => { s.remove(); n(Error('load')); }; document.head.append(s); }); }
 async function liveRoom(){
-  const B = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-'; if(!window.firebase?.app) await liveLimit(liveScript(B+'app-compat.js'), 12000); if(!firebase.auth) await liveLimit(liveScript(B+'auth-compat.js'), 12000); if(!firebase.database) await liveLimit(liveScript(B+'database-compat.js'), 12000);
+  /* Safari 偶爾會卡在開本機資料庫；卡住就改用另一種儲存方式，不要一直等 */
+  if(!window.firebase?.app){ const idb = await Promise.race([new Promise(y => { try{ const r = indexedDB.open('nid_probe'); r.onsuccess = () => { r.result.close(); y(true); }; r.onerror = r.onblocked = () => y(false); }catch(e){ y(false); } }), liveSleep(2500).then(() => false)]); if(!idb) try{ Object.defineProperty(window, 'indexedDB', {value:undefined, configurable:true}); }catch(e){} }
+  /* 連線元件有兩個來源，一個被擋就換另一個 */
+  const S = ['https://www.gstatic.com/firebasejs/10.12.2/firebase-', 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'], get = async (n, ok) => { let er; for(const b of S){ if(ok()) return; try{ await liveLimit(liveScript(b+n+'-compat.js'), 9000); if(ok()) return; }catch(e){ er = e; } } if(!ok()) throw er||Error('load'); };
+  await get('app', () => window.firebase?.app); await get('auth', () => firebase.auth); await get('database', () => firebase.database);
   if(!firebase.apps.length) firebase.initializeApp(LIVE.cfg);
   const user = firebase.auth().currentUser || await liveLimit(new Promise((y,n) => { const off = firebase.auth().onAuthStateChanged(u => { if(u){ off(); y(u); } else firebase.auth().signInAnonymously().catch(n); }); }), 12000);
   const uid = user.uid, db = firebase.database(), host = !!LIVE.code, clean = o => JSON.parse(JSON.stringify(o)); LIVE.uid = uid; let err = () => {}, online = null;

@@ -19,7 +19,11 @@ let liveOff = 0; LIVE.now = () => Math.round(Date.now()+liveOff);
 /* 手機鎖螢幕、接電話、切去別的 app：先放掉連線，回來立刻重連（免費版同時只能 100 條連線） */
 function liveWake(db){ let t = 0, at = 0; const hid = () => { at = Date.now(); clearTimeout(t); t = setTimeout(() => db.goOffline(), 40000); }, vis = () => { clearTimeout(t); if(at && Date.now()-at > 6000) db.goOffline(); at = 0; db.goOnline(); }; document.addEventListener('visibilitychange', () => document.hidden ? hid() : vis()); addEventListener('pageshow', e => { if(e.persisted) vis(); }); addEventListener('online', () => { db.goOffline(); db.goOnline(); }); }
 async function liveRoom(){
-  const B = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-'; if(!window.firebase?.app) await liveLimit(liveScript(B+'app-compat.js'), 12000); if(!firebase.auth) await liveLimit(liveScript(B+'auth-compat.js'), 12000); if(!firebase.database) await liveLimit(liveScript(B+'database-compat.js'), 12000);
+  /* Safari 偶爾會卡在開本機資料庫；卡住就改用另一種儲存方式，不要一直等 */
+  if(!window.firebase?.app){ const idb = await Promise.race([new Promise(y => { try{ const r = indexedDB.open('nid_probe'); r.onsuccess = () => { r.result.close(); y(true); }; r.onerror = r.onblocked = () => y(false); }catch(e){ y(false); } }), liveSleep(2500).then(() => false)]); if(!idb) try{ Object.defineProperty(window, 'indexedDB', {value:undefined, configurable:true}); }catch(e){} }
+  /* 連線元件有兩個來源，一個被擋就換另一個 */
+  const S = ['https://www.gstatic.com/firebasejs/10.12.2/firebase-', 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'], get = async (n, ok) => { let er; for(const b of S){ if(ok()) return; try{ await liveLimit(liveScript(b+n+'-compat.js'), 9000); if(ok()) return; }catch(e){ er = e; } } if(!ok()) throw er||Error('load'); };
+  await get('app', () => window.firebase?.app); await get('auth', () => firebase.auth); await get('database', () => firebase.database);
   if(!firebase.apps.length) firebase.initializeApp(LIVE.cfg);
   const user = firebase.auth().currentUser || await liveLimit(new Promise((y,n) => { const off = firebase.auth().onAuthStateChanged(u => { if(u){ off(); y(u); } else firebase.auth().signInAnonymously().catch(n); }); }), 12000);
   const uid = user.uid, db = firebase.database(), host = !!LIVE.code, clean = o => JSON.parse(JSON.stringify(o)); LIVE.uid = uid; db.ref('.info/serverTimeOffset').on('value', s => { liveOff = +s.val()||0; }); let err = () => {}, online = null;

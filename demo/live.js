@@ -11,7 +11,7 @@ const liveNm = s => String(s||'').normalize('NFKC').toLowerCase().replace(/[\s\u
 LIVE.key = (d,u) => +d.gi >= 0 ? 'g'+(+d.gi) : liveNm(d.rn) ? 'n'+(+d.by >= 0 ? +d.by : 'x')+'_'+[...liveNm(d.rn)].map(c => c.codePointAt(0).toString(36)).join('_') : u;
 LIVE.unkey = k => k[0] === 'n' ? k.replace(/^n\w+?_/,'').split('_').map(c => { try{ return String.fromCodePoint(parseInt(c,36)); }catch(e){ return ''; } }).join('') : k;
 /* 名單查詢：手機拿不到整份名單，要先打出名字裡連著的兩個字才查得到 */
-const liveBi = s => liveNm(s).replace(/[.#$\[\]\/]/g,'');
+const liveVar = {"眞": "真", "鍾": "鐘", "晧": "皓", "皞": "皓", "佩": "珮", "恒": "恆", "勛": "勳", "薰": "勳", "祁": "祈", "昱": "煜", "淸": "清", "鈺": "玉", "群": "羣"}, liveBi = s => liveNm(s).replace(/[.#$\[\]\/]/g,'').replace(/./gu, c => liveVar[c]||c);   // 常打錯的同音異體字視為一樣
 LIVE.index = L => { const x = {}; L.forEach((p,i) => { const n = liveBi(p.n); for(let k=0;k<n.length-1;k++) (x[n.slice(k,k+2)] = x[n.slice(k,k+2)]||{})['i'+i] = {n:p.n,g:p.g}; }); return x; };
 LIVE.find = async q => { const s = liveBi(q); if(s.length < 2) return null; const v = (await liveLimit(firebase.database().ref('wy/x/'+s.slice(0,2)).get(), 8000)).val()||{}; const L = Object.entries(v).map(([k,p]) => [+k.slice(1),p]).filter(([,p]) => liveBi(p.n).includes(s)); L.forEach(([i,p]) => { LIVE.guests[i] = {k:0, ...LIVE.guests[i], ...p}; }); return L; };
 /* 伺服器時間：有人手機時鐘不準，也不會影響「後進場的為準」 */

@@ -5,7 +5,7 @@ const PRIZE = {shirt:'10 週年衣服', shoes:'adidas 跑鞋', watch:'Garmin 手
 const ONE_EACH = true;            // 一人最多中一個獎。要取消就改成 false
 const WHO = {s:'學員', f:'親友', v:'合作廠商', c:'教練', i:'受邀親友'}, NODRAW = 'ci';   // 教練和受邀親友可以玩，不參加抽獎
 const canDraw = p => !NODRAW.includes(p.g||'f');
-const SHIRT_WHO = 'sfv', SHOES_WHO = 'sv', WATCH_WHO = 's';   // 哪些身分可以抽
+const SHIRT_WHO = 'sfv', SHOES_WHO = 's', WATCH_WHO = 's';   // 哪些身分可以抽
 /* 機會：完成賓果 1 次、完成任務再 1 次 */
 /* 勾選跟著「報名的人」走，不是跟著手機：換手機、重新進場，機會都還在 */
 const keyOf = p => p.gi >= 0 ? 'g'+p.gi : p.fake ? p.id : LIVE.key(p, p.id.slice(1));
@@ -192,7 +192,7 @@ function showPhone(ph, p){ const f = room.phase, m = room.sm; live = null; step 
     if(on){ if(p.rn !== room.ln){ if(p.rn !== undefined && m !== 'ready') buzz([40,60,40]); p.rn = room.ln; } ph.innerHTML = `<div role="button" class="all pray" id="all">${HP}<b>你還在！</b><span id="aT">${m === 'ready' ? `${room.ln} 支手機亮著` : `還剩 ${room.ln} 支`}</span><em>祈禱</em><small>一直點，心誠則靈（純氣氛）</small></div>`; const b = $('all'); step = () => { buzz(18); kick(b); pop(b, rnd(['拜託','選我','🙏','亮著']), true); snd.play('tap', .5, .9+Math.random()*.4); }; press(b, step); return true; }
     if(!p.was && !inSv() && m !== 'ready' && myG() === 's' && myN() && !p.wn && !room.lall) p.was = true; if(p.was){ if(!p.ko) p.kb = coach(room.kb) ? room.kb : ''; ph.innerHTML = p.kb ? `<div class="mid dk">${fig(p.kb).replace('<svg','<svg style="height:190px"')}<div class="huge">被踢飛了</div><p>${coach(p.kb).name}教練把你踢走了。<br>抬頭看誰留到最後！</p></div>` : '<div class="mid dk"><div class="huge">下次再來</div><p>你的手機暗掉了。<br>抬頭看誰撐到最後！</p></div>'; if(!p.ko){ p.ko = 1; buzz(300); snd.play('oops', .8); } return true; }
     if(p.wn === 's'){ ph.innerHTML = `<div class="mid"><h3>最後亮著的手機</h3><div class="huge">看大螢幕</div><p>你已經抽中衣服了，<br>這一獎幫朋友加油！</p></div>`; return true; }
-    ph.innerHTML = `<div class="mid"><h3>最後亮著的手機</h3><div class="huge">看大螢幕</div><p>${noDraw() ? playOnly() : ''+(myG() === 'f' ? '這一獎是學員才能抽，<br>幫你朋友加油吧！' : '這一獎是完成賓果或任務的學員才能抽，<br>幫你朋友加油吧！')}</p></div>`; return true; }
+    ph.innerHTML = `<div class="mid"><h3>最後亮著的手機</h3><div class="huge">看大螢幕</div><p>${noDraw() ? playOnly() : ''+('fv'.includes(myG()) ? '這一獎是學員才能抽，<br>幫你朋友加油吧！' : '這一獎是完成賓果或任務的學員才能抽，<br>幫你朋友加油吧！')}</p></div>`; return true; }
   return false; }
 
 /* 只有試玩版才有：電腦觀眾的勾選、跳段 */

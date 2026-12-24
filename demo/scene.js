@@ -53,9 +53,9 @@ function buildScene(){
     q([fx,5.6,RR],[.4,1.5,HALF*2+1.6],C.red); const n=DECALS.length; sign('gate',[fx+.22,5.6,RR],Math.PI/2,HALF*2+1.3,1.35); sign('gate',[fx-.22,5.6,RR],-Math.PI/2,HALF*2+1.3,1.35); GATED.push(...DECALS.splice(n));
     for(let i=0;i<9;i++) q([fx,6.55,RR-HALF-.5+i*1.1],.2,i%2?C.mus:C.cream,'ball',1); }
   // 看台
-  for(let r=0;r<4;r++){ g([0,.35+r*.675,20+r*1.75],[38,.7+r*1.35,1.75],r%2?C.pale:'#E9D6AE','box',.05); }
-  g([0,1.1,24.9+2.2],[39,2.2,.4],C.teal,'box',.05); for(const x of [-19,-9.5,0,9.5,19]) g([x,4.9,26.6],[.35,9.8,.35],C.teal,'box',.05);
-  for(let i=0;i<16;i++) stat.put('box',M.mul(M.t(-18.75+i*2.5,9.6,23.6),M.mul(M.rx(-.16),M.s(2.5,.18,8.4))),i%2?C.red:C.cream,.04);
+  for(let r=0;r<5;r++){ g([0,.35+r*.675,20+r*1.75],[38,.7+r*1.35,1.75],r%2?C.pale:'#E9D6AE','box',.05); }
+  g([0,1.1,28.9],[39,2.2,.4],C.teal,'box',.05); for(const x of [-19,-9.5,0,9.5,19]) g([x,5.3,28.4],[.35,10.6,.35],C.teal,'box',.05);
+  for(let i=0;i<16;i++) stat.put('box',M.mul(M.t(-18.75+i*2.5,10.4,24.4),M.mul(M.rx(-.16),M.s(2.5,.18,10))),i%2?C.red:C.cream,.04);
   const ads=['nidb','wei','duel','nidb','wei','duel']; ads.forEach((n,i)=>{ const x=-15+i*6; g([x,.62,18.6],[5.6,1.24,.22],C.ink,'box',.03); sign(n,[x,.62,18.47],Math.PI,5.4,1.1); });
   // 後直道外的眷村房子
   const wall=[C.pale,'#EBC9A0','#D9E3D0','#F0D9B8','#E3B99B'], roof=[C.tile,C.brick,'#5B4A44',C.tile];
@@ -77,7 +77,7 @@ function buildScene(){
   const posts=[]; for(let i=0;i<14;i++){ const a=track(i*PER/14,HALF+1.5).p; if(a[2]>14&&Math.abs(a[0])<21) continue; posts.push(a); g([a[0],2.6,a[2]],[.12,5.2,.12],C.ink,'cyl'); }
   for(let i=0;i<posts.length;i++){ const a=posts[i],b=posts[(i+1)%posts.length]; if(V.len(V.sub(a,b))>22) continue; for(let k=1;k<9;k++){ const t=k/9,p=V.mix(a,b,t); g([p[0],5.1-Math.sin(t*Math.PI)*.9,p[2]],.17,[C.mus,'#F7D27A',C.red][k%3],'ball',0,1); } }
 }
-const SEATS = []; for(let r=0;r<4;r++) for(let c=0;c<13;c++) SEATS.push([-15.3+c*2.55,.7+r*1.35,19.9+r*1.75]);
+const SEATS = []; for(let r=0;r<5;r++) for(let c=0;c<16;c++) SEATS.push([-15.9+c*2.12+(r%2 ? .3 : -.3),.7+r*1.35,19.9+r*1.75]);
 
 /* ---- 教練角色。F：人物座標（腳底為原點，面向 +z）。po：姿勢 ---- */
 const LOOK = {jh:{sk:'#B9773F',top:'#F2B705',ar:.15,shoe:'#FFFFFF'},mr:{sk:'#F0C49B',top:'#F7C61C',ar:.1,shoe:'#FFFFFF',sl:1},cj:{sk:'#DDA372',top:'#F05FA8',ar:.12,shoe:'#58B7E8'},az:{sk:'#E6B486',top:'#3A3532',ar:.11,shoe:'#FFFFFF',sl:1}};
